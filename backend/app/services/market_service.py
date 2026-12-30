@@ -3,10 +3,25 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..models.market import Market
-from ..schemas.market import MarketCreate, MarketUpdate
+from ..schemas.market import (
+    MarketAddressUpdate,
+    MarketCreate,
+    MarketScheduleUpdate,
+    MarketUpdate,
+)
 
 
-def list_markets(db: Session, query: str | None = None) -> list[Market]:
+def list_markets(
+    db: Session,
+    *,
+    query: str | None = None,
+    day: str | None = None,
+    city: str | None = None,
+    is_open: bool | None = None,
+    min_stalls: int | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Market]:
     stmt = db.query(Market)
     if query:
         pattern = f"%{query.strip()}%"
@@ -14,10 +29,28 @@ def list_markets(db: Session, query: str | None = None) -> list[Market]:
             or_(
                 Market.name.ilike(pattern),
                 Market.location.ilike(pattern),
+                Market.address.ilike(pattern),
+                Market.city.ilike(pattern),
                 Market.day_of_week.ilike(pattern),
+                Market.operating_days.ilike(pattern),
             )
         )
-    return stmt.order_by(Market.id.asc()).all()
+    if day:
+        day_pattern = f"%{day.strip()}%"
+        stmt = stmt.filter(
+            or_(
+                Market.day_of_week.ilike(day_pattern),
+                Market.operating_days.ilike(day_pattern),
+            )
+        )
+    if city:
+        stmt = stmt.filter(Market.city.ilike(f"%{city.strip()}%"))
+    if is_open is not None:
+        stmt = stmt.filter(Market.is_open == is_open)
+    if min_stalls is not None:
+        stmt = stmt.filter(Market.stall_count >= min_stalls)
+
+    return stmt.order_by(Market.id.asc()).offset(offset).limit(limit).all()
 
 
 def get_market_or_404(db: Session, market_id: int) -> Market:
@@ -39,6 +72,32 @@ def create_market(db: Session, payload: MarketCreate) -> Market:
 
 
 def update_market(db: Session, market_id: int, payload: MarketUpdate) -> Market:
+    market = get_market_or_404(db, market_id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(market, field, value)
+    db.commit()
+    db.refresh(market)
+    return market
+
+
+def update_market_address(
+    db: Session,
+    market_id: int,
+    payload: MarketAddressUpdate,
+) -> Market:
+    market = get_market_or_404(db, market_id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(market, field, value)
+    db.commit()
+    db.refresh(market)
+    return market
+
+
+def update_market_schedule(
+    db: Session,
+    market_id: int,
+    payload: MarketScheduleUpdate,
+) -> Market:
     market = get_market_or_404(db, market_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(market, field, value)
