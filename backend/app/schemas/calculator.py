@@ -5,6 +5,7 @@ class HealthResponse(BaseModel):
     status: str = "ok"
     service: str = "WeeklyByte API"
     version: str = "1.0.0"
+    environment: str = "development"
 
 
 class CalculationRequest(BaseModel):
