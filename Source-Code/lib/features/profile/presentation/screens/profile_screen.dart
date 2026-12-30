@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/providers/app_providers.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
+import '../../../favorites/presentation/screens/favorites_screen.dart';
+import '../../../history/presentation/screens/activity_history_screen.dart';
 import '../providers/profile_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -40,6 +42,34 @@ class ProfileScreen extends ConsumerWidget {
                           ref.read(authStateProvider.notifier).signOut(),
                       child: const Text('Sign out'),
                     ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.favorite_outline),
+                  title: const Text('Favorite stalls'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FavoritesScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.history_outlined),
+                  title: const Text('Recently viewed'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ActivityHistoryScreen(),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/demo_data_banner.dart';
+import '../../../favorites/presentation/providers/favorites_provider.dart';
+import '../../../history/presentation/providers/history_provider.dart';
 import '../providers/stalls_provider.dart';
 
 class StallsScreen extends ConsumerWidget {
@@ -17,6 +19,7 @@ class StallsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stallsAsync = ref.watch(stallsListProvider(marketId));
+    final favoriteIds = ref.watch(favoriteStallsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(marketName)),
@@ -39,6 +42,7 @@ class StallsScreen extends ConsumerWidget {
                 );
               }
               final stall = stalls[index - 1];
+              final isFav = favoriteIds.contains(stall.id);
               return Card(
                 child: ListTile(
                   leading: Chip(label: Text(stall.number)),
@@ -47,7 +51,30 @@ class StallsScreen extends ConsumerWidget {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(stall.category),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: IconButton(
+                    icon: Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav ? Colors.redAccent : null,
+                    ),
+                    tooltip: isFav ? 'Remove favorite' : 'Add to favorites',
+                    onPressed: () => ref
+                        .read(favoriteStallsProvider.notifier)
+                        .toggle(stall.id),
+                  ),
+                  onTap: () {
+                    ref.read(recentlyViewedProvider.notifier).record(
+                          id: stall.id,
+                          type: ViewedItemType.stall,
+                          title: stall.name,
+                          subtitle: '${stall.number} • ${stall.category}',
+                        );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Added "${stall.name}" to recently viewed'),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
                 ),
               );
             },
