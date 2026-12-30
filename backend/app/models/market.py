@@ -18,3 +18,15 @@ class Market(Base):
         back_populates="market",
         cascade="all, delete-orphan",
     )
+    favorites: Mapped[list["Favorite"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="market",
+        cascade="all, delete-orphan",
+    )
+    feedback_items: Mapped[list["Feedback"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="market",
+        cascade="all, delete-orphan",
+    )
+    announcements: Mapped[list["Announcement"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="market",
+        cascade="all, delete-orphan",
+    )

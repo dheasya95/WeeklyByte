@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, DateTime, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..core.database import Base
 
@@ -18,4 +18,17 @@ class User(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         nullable=False,
+    )
+
+    stalls: Mapped[list["Stall"]] = relationship(back_populates="owner")  # type: ignore[name-defined]  # noqa: F821
+    favorites: Mapped[list["Favorite"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    feedback_items: Mapped[list["Feedback"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    announcements: Mapped[list["Announcement"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="author",
     )
