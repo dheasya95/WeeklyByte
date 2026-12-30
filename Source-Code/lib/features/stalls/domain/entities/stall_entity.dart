@@ -1,3 +1,19 @@
+class StallProductItem {
+  const StallProductItem({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.unit,
+    this.isAvailable = true,
+  });
+
+  final String id;
+  final String name;
+  final String price;
+  final String unit;
+  final bool isAvailable;
+}
+
 class StallEntity {
   const StallEntity({
     required this.id,
@@ -5,6 +21,11 @@ class StallEntity {
     required this.name,
     required this.category,
     required this.number,
+    this.description = '',
+    this.verificationStatus = 'pending',
+    this.locationDetails = '',
+    this.isActive = true,
+    this.products = const [],
   });
 
   final String id;
@@ -12,4 +33,11 @@ class StallEntity {
   final String name;
   final String category;
   final String number;
+  final String description;
+  final String verificationStatus;
+  final String locationDetails;
+  final bool isActive;
+  final List<StallProductItem> products;
+
+  bool get isVerified => verificationStatus.toLowerCase() == 'verified';
 }

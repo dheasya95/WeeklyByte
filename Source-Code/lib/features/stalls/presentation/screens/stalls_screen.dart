@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/demo_data_banner.dart';
 import '../../../favorites/presentation/providers/favorites_provider.dart';
-import '../../../history/presentation/providers/history_provider.dart';
 import '../providers/stalls_provider.dart';
+import 'stall_detail_screen.dart';
 
 class StallsScreen extends ConsumerWidget {
   const StallsScreen({
@@ -62,16 +62,9 @@ class StallsScreen extends ConsumerWidget {
                         .toggle(stall.id),
                   ),
                   onTap: () {
-                    ref.read(recentlyViewedProvider.notifier).record(
-                          id: stall.id,
-                          type: ViewedItemType.stall,
-                          title: stall.name,
-                          subtitle: '${stall.number} • ${stall.category}',
-                        );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Added "${stall.name}" to recently viewed'),
-                        duration: const Duration(seconds: 2),
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => StallDetailScreen(stall: stall),
                       ),
                     );
                   },

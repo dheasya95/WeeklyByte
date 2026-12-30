@@ -11,6 +11,7 @@ import '../../../favorites/presentation/screens/favorites_screen.dart';
 import '../../../history/presentation/providers/history_provider.dart';
 import '../../../search/presentation/providers/search_provider.dart';
 import '../../../stalls/presentation/providers/stalls_provider.dart';
+import '../../../stalls/presentation/screens/stall_detail_screen.dart';
 import '../../../stalls/presentation/screens/stalls_screen.dart';
 import '../../../tools/presentation/screens/calculator_screen.dart';
 import '../../../tools/presentation/screens/guide_screen.dart';
@@ -297,12 +298,11 @@ class HomeScreen extends ConsumerWidget {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
                         onTap: () {
-                          ref.read(recentlyViewedProvider.notifier).record(
-                                id: stall.id,
-                                type: ViewedItemType.stall,
-                                title: stall.name,
-                                subtitle: '${stall.number} • ${stall.category}',
-                              );
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => StallDetailScreen(stall: stall),
+                            ),
+                          );
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(14),
