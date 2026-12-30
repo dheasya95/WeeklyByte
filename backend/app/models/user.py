@@ -60,3 +60,7 @@ class User(Base):
     announcements: Mapped[list["Announcement"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
         back_populates="author",
     )
+    recently_viewed_items: Mapped[list["RecentlyViewed"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )

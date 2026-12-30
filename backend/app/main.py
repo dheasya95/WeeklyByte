@@ -7,7 +7,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import models  # noqa: F401 - ensure ORM models are registered on Base.metadata
 from .core.config import settings
 from .core.database import Base, engine
-from .routers import auth, calculator, health, markets, products, profile, stalls
+from .routers import (
+    auth,
+    calculator,
+    favorites,
+    health,
+    history,
+    markets,
+    products,
+    profile,
+    stalls,
+)
 
 
 @asynccontextmanager
@@ -38,6 +48,8 @@ def create_app() -> FastAPI:
     application.include_router(markets.router, prefix=settings.api_prefix)
     application.include_router(stalls.router, prefix=settings.api_prefix)
     application.include_router(products.router, prefix=settings.api_prefix)
+    application.include_router(favorites.router, prefix=settings.api_prefix)
+    application.include_router(history.router, prefix=settings.api_prefix)
     application.include_router(calculator.router, prefix=settings.api_prefix)
     return application
 

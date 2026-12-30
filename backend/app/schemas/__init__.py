@@ -1,5 +1,7 @@
 from .auth import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 from .calculator import CalculationRequest, CalculationResponse, HealthResponse
+from .favorite import ClearResultResponse, FavoriteStallResponse, FavoriteStatusResponse
+from .history import HistoryRecordCreate, HistoryRecordResponse
 from .market import MarketCreate, MarketResponse, MarketUpdate
 from .product import (
     ProductAvailabilityUpdate,
@@ -13,7 +15,12 @@ from .stall import StallCreate, StallResponse
 __all__ = [
     "CalculationRequest",
     "CalculationResponse",
+    "ClearResultResponse",
+    "FavoriteStallResponse",
+    "FavoriteStatusResponse",
     "HealthResponse",
+    "HistoryRecordCreate",
+    "HistoryRecordResponse",
     "LoginRequest",
     "MarketCreate",
     "MarketResponse",

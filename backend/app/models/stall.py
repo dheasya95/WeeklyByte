@@ -63,3 +63,7 @@ class Stall(Base):
         back_populates="stall",
         cascade="all, delete-orphan",
     )
+    recently_viewed_items: Mapped[list["RecentlyViewed"]] = relationship(  # type: ignore[name-defined]  # noqa: F821
+        back_populates="stall",
+        cascade="all, delete-orphan",
+    )
