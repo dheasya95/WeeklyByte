@@ -8,9 +8,12 @@ from . import models  # noqa: F401 - ensure ORM models are registered on Base.me
 from .core.config import settings
 from .core.database import Base, engine
 from .routers import (
+    admin,
+    announcements,
     auth,
     calculator,
     favorites,
+    feedback,
     health,
     history,
     markets,
@@ -45,11 +48,14 @@ def create_app() -> FastAPI:
     application.include_router(health.router)
     application.include_router(auth.router, prefix=settings.api_prefix)
     application.include_router(profile.router, prefix=settings.api_prefix)
+    application.include_router(admin.router, prefix=settings.api_prefix)
     application.include_router(markets.router, prefix=settings.api_prefix)
     application.include_router(stalls.router, prefix=settings.api_prefix)
     application.include_router(products.router, prefix=settings.api_prefix)
     application.include_router(favorites.router, prefix=settings.api_prefix)
     application.include_router(history.router, prefix=settings.api_prefix)
+    application.include_router(feedback.router, prefix=settings.api_prefix)
+    application.include_router(announcements.router, prefix=settings.api_prefix)
     application.include_router(calculator.router, prefix=settings.api_prefix)
     return application
 

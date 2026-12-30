@@ -1,7 +1,10 @@
 from . import (
+    admin,
+    announcements,
     auth,
     calculator,
     favorites,
+    feedback,
     health,
     history,
     markets,
@@ -11,9 +14,12 @@ from . import (
 )
 
 __all__ = [
+    "admin",
+    "announcements",
     "auth",
     "calculator",
     "favorites",
+    "feedback",
     "health",
     "history",
     "markets",

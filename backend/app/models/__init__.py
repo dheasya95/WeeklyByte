@@ -1,7 +1,7 @@
 from .announcement import Announcement
 from .category import Category
 from .favorite import Favorite
-from .feedback import Feedback
+from .feedback import Feedback, FeedbackStatus, FeedbackType
 from .market import Market
 from .product import Product
 from .recently_viewed import RecentlyViewed
@@ -13,6 +13,8 @@ __all__ = [
     "Category",
     "Favorite",
     "Feedback",
+    "FeedbackStatus",
+    "FeedbackType",
     "Market",
     "Product",
     "RecentlyViewed",
