@@ -1,9 +1,16 @@
 from datetime import UTC, datetime
+from enum import StrEnum
 
 from sqlalchemy import Boolean, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..core.database import Base
+
+
+class UserRole(StrEnum):
+    CUSTOMER = "customer"
+    SHOPKEEPER = "shopkeeper"
+    ADMINISTRATOR = "administrator"
 
 
 class User(Base):
@@ -13,6 +20,13 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(32),
+        default=UserRole.CUSTOMER.value,
+        server_default=UserRole.CUSTOMER.value,
+        nullable=False,
+        index=True,
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

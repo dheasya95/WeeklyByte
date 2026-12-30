@@ -5,7 +5,7 @@ from .feedback import Feedback
 from .market import Market
 from .product import Product
 from .stall import Stall
-from .user import User
+from .user import User, UserRole
 
 __all__ = [
     "Announcement",
@@ -16,4 +16,5 @@ __all__ = [
     "Product",
     "Stall",
     "User",
+    "UserRole",
 ]

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from ..core.database import get_db
-from ..core.security import get_current_user
+from ..core.security import require_administrator
 from ..models.user import User
 from ..schemas.market import MarketCreate, MarketResponse, MarketUpdate
 from ..services import market_service
@@ -29,7 +29,7 @@ def get_market(market_id: int, db: Session = Depends(get_db)) -> MarketResponse:
 def create_market(
     payload: MarketCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_administrator),
 ) -> MarketResponse:
     market = market_service.create_market(db, payload)
     return MarketResponse.model_validate(market)
@@ -40,7 +40,7 @@ def update_market(
     market_id: int,
     payload: MarketUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_administrator),
 ) -> MarketResponse:
     market = market_service.update_market(db, market_id, payload)
     return MarketResponse.model_validate(market)
@@ -50,7 +50,7 @@ def update_market(
 def delete_market(
     market_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_administrator),
 ) -> Response:
     market_service.delete_market(db, market_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

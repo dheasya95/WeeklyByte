@@ -1,17 +1,20 @@
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.core.security import create_access_token, hash_password
+from app.models.user import User, UserRole
 
 
-def _register_and_auth_header(client: TestClient) -> dict[str, str]:
-    response = client.post(
-        "/api/v1/auth/register",
-        json={
-            "name": "Alex",
-            "email": "alex@weeklybyte.dev",
-            "password": "strong-password-123",
-        },
+def _create_admin_headers(db: Session) -> dict[str, str]:
+    admin = User(
+        name="Admin",
+        email="admin@weeklybyte.dev",
+        hashed_password=hash_password("admin-password-123"),
+        role=UserRole.ADMINISTRATOR.value,
     )
-    assert response.status_code == 201
-    token = response.json()["access_token"]
+    db.add(admin)
+    db.commit()
+    token = create_access_token(subject=admin.email, role=admin.role)
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -33,11 +36,23 @@ def test_calculate_rainwater(client: TestClient) -> None:
 
 
 def test_auth_register_login_and_me(client: TestClient) -> None:
-    headers = _register_and_auth_header(client)
+    register_resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "name": "Alex",
+            "email": "alex@weeklybyte.dev",
+            "password": "strong-password-123",
+        },
+    )
+    assert register_resp.status_code == 201
+    token = register_resp.json()["access_token"]
+    assert register_resp.json()["user"]["role"] == "customer"
+    headers = {"Authorization": f"Bearer {token}"}
 
     me_response = client.get("/api/v1/auth/me", headers=headers)
     assert me_response.status_code == 200
     assert me_response.json()["email"] == "alex@weeklybyte.dev"
+    assert me_response.json()["role"] == "customer"
 
     login_response = client.post(
         "/api/v1/auth/login",
@@ -50,17 +65,17 @@ def test_auth_register_login_and_me(client: TestClient) -> None:
     assert unauthorized.status_code == 401
 
 
-def test_markets_and_stalls_crud(client: TestClient) -> None:
-    headers = _register_and_auth_header(client)
+def test_markets_and_stalls_crud(client: TestClient, db_session: Session) -> None:
+    admin_headers = _create_admin_headers(db_session)
 
     create_market = client.post(
         "/api/v1/markets",
-        headers=headers,
+        headers=admin_headers,
         json={
-            "name": "Central Sunday Market",
-            "location": "Downtown Square",
+            "name": "[DEMO] Central Sunday Market",
+            "location": "Sample Downtown Square",
             "day_of_week": "Sunday",
-            "stall_count": 48,
+            "stall_count": 3,
         },
     )
     assert create_market.status_code == 201
@@ -72,12 +87,12 @@ def test_markets_and_stalls_crud(client: TestClient) -> None:
 
     create_stall = client.post(
         "/api/v1/stalls",
-        headers=headers,
+        headers=admin_headers,
         json={
             "market_id": market_id,
-            "name": "Fresh Harvest Greens",
-            "category": "Produce",
-            "number": "A-12",
+            "name": "[DEMO] Harvest Greens Shop",
+            "category": "[DEMO] Fresh Produce",
+            "number": "DEMO-A01",
         },
     )
     assert create_stall.status_code == 201
@@ -85,4 +100,4 @@ def test_markets_and_stalls_crud(client: TestClient) -> None:
     stalls_resp = client.get("/api/v1/stalls", params={"market_id": market_id})
     assert stalls_resp.status_code == 200
     assert len(stalls_resp.json()) == 1
-    assert stalls_resp.json()[0]["name"] == "Fresh Harvest Greens"
+    assert stalls_resp.json()[0]["name"] == "[DEMO] Harvest Greens Shop"

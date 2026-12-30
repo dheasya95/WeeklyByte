@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import secrets
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import jwt
@@ -8,6 +9,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from ..models.user import User, UserRole
 from .config import settings
 from .database import get_db
 
@@ -40,7 +42,11 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
-def create_access_token(subject: str, expires_minutes: int | None = None) -> str:
+def create_access_token(
+    subject: str,
+    role: str = UserRole.CUSTOMER.value,
+    expires_minutes: int | None = None,
+) -> str:
     expire_delta = timedelta(
         minutes=expires_minutes
         if expires_minutes is not None
@@ -49,13 +55,14 @@ def create_access_token(subject: str, expires_minutes: int | None = None) -> str
     now = datetime.now(UTC)
     payload = {
         "sub": subject,
+        "role": role,
         "iat": now,
         "exp": now + expire_delta,
     }
     return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
 
 
-def decode_access_token(token: str) -> str:
+def decode_access_token(token: str) -> dict[str, str]:
     try:
         payload = jwt.decode(
             token,
@@ -76,15 +83,13 @@ def decode_access_token(token: str) -> str:
             detail="Invalid token payload",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return subject
+    return payload
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
     db: Session = Depends(get_db),
-):
-    from ..models.user import User
-
+) -> User:
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -92,7 +97,8 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user_email = decode_access_token(credentials.credentials)
+    payload = decode_access_token(credentials.credentials)
+    user_email = payload["sub"]
     user = db.query(User).filter(User.email == user_email).first()
     if user is None or not user.is_active:
         raise HTTPException(
@@ -101,3 +107,24 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return user
+
+
+def require_roles(*allowed_roles: UserRole) -> Callable[[User], User]:
+    allowed_values = {role.value for role in allowed_roles}
+
+    def _guard(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.role not in allowed_values:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Requires one of roles: {', '.join(sorted(allowed_values))}",
+            )
+        return current_user
+
+    return _guard
+
+
+require_administrator = require_roles(UserRole.ADMINISTRATOR)
+require_shopkeeper_or_admin = require_roles(
+    UserRole.SHOPKEEPER,
+    UserRole.ADMINISTRATOR,
+)
