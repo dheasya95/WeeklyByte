@@ -1,50 +1,75 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
-import 'theme/app_theme.dart';
+import 'core/constants/app_constants.dart';
+import 'core/theme/app_theme.dart';
+import 'features/home/presentation/screens/home_screen.dart';
+import 'features/maps/presentation/screens/maps_screen.dart';
+import 'features/markets/presentation/screens/markets_screen.dart';
+import 'features/profile/presentation/screens/profile_screen.dart';
+import 'features/search/presentation/screens/search_screen.dart';
+import 'shared/providers/app_providers.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class WeeklyByteApp extends ConsumerWidget {
+  const WeeklyByteApp({super.key});
+
+  static const List<Widget> _destinations = [
+    HomeScreen(),
+    MarketsScreen(),
+    SearchScreen(),
+    MapsScreen(),
+    ProfileScreen(),
+  ];
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
-}
-
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final selectedIndex = ref.watch(selectedTabProvider);
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
+      themeMode: themeMode,
       home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
+        body: IndexedStack(index: selectedIndex, children: _destinations),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (index) =>
+              ref.read(selectedTabProvider.notifier).select(index),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.storefront_outlined),
+              selectedIcon: Icon(Icons.storefront),
+              label: 'Markets',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.search_outlined),
+              selectedIcon: Icon(Icons.search),
+              label: 'Search',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.map_outlined),
+              selectedIcon: Icon(Icons.map),
+              label: 'Maps',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Profile',
+            ),
           ],
         ),
       ),
     );
   }
 }
+
+/// Preserved alias for backwards compatibility with earlier template references.
+typedef RainWaterApp = WeeklyByteApp;

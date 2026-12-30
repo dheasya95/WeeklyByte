@@ -1,0 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/stalls_provider.dart';
+
+class StallsScreen extends ConsumerWidget {
+  const StallsScreen({
+    super.key,
+    this.marketId,
+    this.marketName = 'All stalls',
+  });
+
+  final String? marketId;
+  final String marketName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stallsAsync = ref.watch(stallsListProvider(marketId));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(marketName)),
+      body: stallsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => Center(child: Text('Error: $error')),
+        data: (stalls) {
+          if (stalls.isEmpty) {
+            return const Center(child: Text('No stalls found.'));
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: stalls.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final stall = stalls[index];
+              return Card(
+                child: ListTile(
+                  leading: CircleAvatar(child: Text(stall.number)),
+                  title: Text(
+                    stall.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(stall.category),
+                  trailing: const Icon(Icons.chevron_right),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
