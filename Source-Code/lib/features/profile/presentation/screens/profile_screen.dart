@@ -7,6 +7,7 @@ import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../favorites/presentation/screens/favorites_screen.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../history/presentation/screens/activity_history_screen.dart';
+import '../../../shopkeeper/presentation/screens/shopkeeper_dashboard_screen.dart';
 import '../providers/profile_provider.dart';
 import 'profile_edit_screen.dart';
 
@@ -92,6 +93,18 @@ class ProfileScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const FeedbackScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.store_mall_directory_outlined),
+                  title: const Text('Shopkeeper dashboard'),
+                  subtitle: const Text('Stall applications, products & approvals'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ShopkeeperDashboardScreen(),
                     ),
                   ),
                 ),
