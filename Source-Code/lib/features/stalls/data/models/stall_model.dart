@@ -10,6 +10,9 @@ class StallModel extends StallEntity {
     super.description = '',
     super.verificationStatus = 'pending',
     super.locationDetails = '',
+    super.section,
+    super.latitude,
+    super.longitude,
     super.isActive = true,
     super.products = const [],
   });
@@ -24,6 +27,9 @@ class StallModel extends StallEntity {
       description: (json['description'] as String?) ?? '',
       verificationStatus: (json['verification_status'] as String?) ?? 'pending',
       locationDetails: (json['location_details'] as String?) ?? '',
+      section: json['section'] as String?,
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
       isActive: (json['is_active'] as bool?) ?? true,
     );
   }
@@ -37,6 +43,9 @@ class StallModel extends StallEntity {
         'description': description,
         'verification_status': verificationStatus,
         'location_details': locationDetails,
+        'section': section,
+        'latitude': latitude,
+        'longitude': longitude,
         'is_active': isActive,
       };
 }

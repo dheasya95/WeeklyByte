@@ -24,6 +24,9 @@ class StallEntity {
     this.description = '',
     this.verificationStatus = 'pending',
     this.locationDetails = '',
+    this.section,
+    this.latitude,
+    this.longitude,
     this.isActive = true,
     this.products = const [],
   });
@@ -36,8 +39,15 @@ class StallEntity {
   final String description;
   final String verificationStatus;
   final String locationDetails;
+  final String? section;
+  final double? latitude;
+  final double? longitude;
   final bool isActive;
   final List<StallProductItem> products;
 
   bool get isVerified => verificationStatus.toLowerCase() == 'verified';
+
+  bool get hasCoordinates => latitude != null && longitude != null;
+
+  bool get hasVerifiedCoordinates => isVerified && hasCoordinates;
 }

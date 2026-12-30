@@ -8,7 +8,6 @@ import '../../../categories/presentation/screens/categories_screen.dart';
 import '../../../categories/presentation/widgets/category_card.dart';
 import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../../favorites/presentation/screens/favorites_screen.dart';
-import '../../../history/presentation/providers/history_provider.dart';
 import '../../../search/presentation/providers/search_provider.dart';
 import '../../../stalls/presentation/providers/stalls_provider.dart';
 import '../../../stalls/presentation/screens/stall_detail_screen.dart';
