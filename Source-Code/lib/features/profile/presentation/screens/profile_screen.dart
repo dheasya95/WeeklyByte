@@ -5,8 +5,10 @@ import '../../../../shared/providers/app_providers.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../favorites/presentation/screens/favorites_screen.dart';
+import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../history/presentation/screens/activity_history_screen.dart';
 import '../providers/profile_provider.dart';
+import 'profile_edit_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -49,6 +51,18 @@ class ProfileScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.manage_accounts_outlined),
+                  title: const Text('Manage profile'),
+                  subtitle: const Text('Name, phone number, bio & avatar'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileEditScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.favorite_outline),
                   title: const Text('Favorite stalls'),
                   trailing: const Icon(Icons.chevron_right),
@@ -66,6 +80,18 @@ class ProfileScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const ActivityHistoryScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.rate_review_outlined),
+                  title: const Text('Feedback & reports'),
+                  subtitle: const Text('Ratings, incorrect stalls, missing shops'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FeedbackScreen(),
                     ),
                   ),
                 ),

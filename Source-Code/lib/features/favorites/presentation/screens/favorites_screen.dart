@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/demo_data_banner.dart';
 import '../../../stalls/presentation/providers/stalls_provider.dart';
+import '../../../stalls/presentation/screens/stall_detail_screen.dart';
 import '../providers/favorites_provider.dart';
 
 class FavoritesScreen extends ConsumerWidget {
@@ -60,6 +61,11 @@ class FavoritesScreen extends ConsumerWidget {
                     onPressed: () => ref
                         .read(favoriteStallsProvider.notifier)
                         .remove(stall.id),
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => StallDetailScreen(stall: stall),
+                    ),
                   ),
                 ),
               );
