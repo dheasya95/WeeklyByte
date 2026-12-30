@@ -1,7 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../markets/domain/entities/market_entity.dart';
-import '../../../markets/presentation/providers/markets_provider.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../data/datasources/search_remote_datasource.dart';
+
+export '../../data/datasources/search_remote_datasource.dart'
+    show SearchResultItem, SearchScope;
+
+final searchRemoteDataSourceProvider = Provider<SearchRemoteDataSource>(
+  (ref) => SearchRemoteDataSource(ref.watch(dioProvider)),
+);
 
 class SearchQueryNotifier extends Notifier<String> {
   @override
@@ -16,16 +23,22 @@ final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
   SearchQueryNotifier.new,
 );
 
-final searchResultsProvider = Provider<List<MarketEntity>>((ref) {
-  final query = ref.watch(searchQueryProvider).trim().toLowerCase();
-  final markets = ref.watch(marketsListProvider).asData?.value ?? const [];
-  if (query.isEmpty) return markets;
-  return markets
-      .where(
-        (m) =>
-            m.name.toLowerCase().contains(query) ||
-            m.location.toLowerCase().contains(query) ||
-            m.dayOfWeek.toLowerCase().contains(query),
-      )
-      .toList();
+class SearchScopeNotifier extends Notifier<SearchScope> {
+  @override
+  SearchScope build() => SearchScope.shops;
+
+  void select(SearchScope scope) => state = scope;
+}
+
+final searchScopeProvider = NotifierProvider<SearchScopeNotifier, SearchScope>(
+  SearchScopeNotifier.new,
+);
+
+/// Executes backend search via Dio whenever the query or scope changes.
+final searchResultsProvider =
+    FutureProvider.autoDispose<List<SearchResultItem>>((ref) async {
+  final query = ref.watch(searchQueryProvider);
+  final scope = ref.watch(searchScopeProvider);
+  final dataSource = ref.watch(searchRemoteDataSourceProvider);
+  return dataSource.search(query: query, scope: scope);
 });
