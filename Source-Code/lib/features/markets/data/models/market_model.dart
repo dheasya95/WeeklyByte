@@ -7,16 +7,26 @@ class MarketModel extends MarketEntity {
     required super.location,
     required super.dayOfWeek,
     required super.stallCount,
+    super.address = '',
+    super.city = '',
+    super.operatingDays = '',
+    super.openingTime = '',
+    super.closingTime = '',
     super.isOpen = true,
   });
 
   factory MarketModel.fromJson(Map<String, dynamic> json) {
     return MarketModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      location: json['location'] as String,
-      dayOfWeek: json['day_of_week'] as String,
-      stallCount: json['stall_count'] as int,
+      id: json['id'].toString(),
+      name: (json['name'] as String?) ?? '',
+      location: (json['location'] as String?) ?? '',
+      address: (json['address'] as String?) ?? '',
+      city: (json['city'] as String?) ?? '',
+      dayOfWeek: (json['day_of_week'] as String?) ?? '',
+      operatingDays: (json['operating_days'] as String?) ?? '',
+      openingTime: (json['opening_time'] as String?) ?? '',
+      closingTime: (json['closing_time'] as String?) ?? '',
+      stallCount: (json['stall_count'] as int?) ?? 0,
       isOpen: (json['is_open'] as bool?) ?? true,
     );
   }
@@ -25,7 +35,12 @@ class MarketModel extends MarketEntity {
         'id': id,
         'name': name,
         'location': location,
+        'address': address,
+        'city': city,
         'day_of_week': dayOfWeek,
+        'operating_days': operatingDays,
+        'opening_time': openingTime,
+        'closing_time': closingTime,
         'stall_count': stallCount,
         'is_open': isOpen,
       };
