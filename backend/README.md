@@ -34,6 +34,14 @@ cd backend
 .\.venv\Scripts\alembic.exe revision --autogenerate -m "describe change"
 ```
 
+## Seed Demonstration Data (Optional)
+
+Inserts clearly labelled `[DEMO]` categories, markets, shops (`DEMO-*` stall numbers), products, and a demonstration notice announcement idempotently:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.db.seed_demo
+```
+
 ## Run
 
 ```powershell

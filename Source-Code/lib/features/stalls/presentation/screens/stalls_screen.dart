@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/demo_data_banner.dart';
 import '../providers/stalls_provider.dart';
 
 class StallsScreen extends ConsumerWidget {
   const StallsScreen({
     super.key,
     this.marketId,
-    this.marketName = 'All stalls',
+    this.marketName = 'All stalls (Demo)',
   });
 
   final String? marketId;
@@ -28,13 +29,19 @@ class StallsScreen extends ConsumerWidget {
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
-            itemCount: stalls.length,
+            itemCount: stalls.length + 1,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
-              final stall = stalls[index];
+              if (index == 0) {
+                return const DemoDataBanner(
+                  message:
+                      'Demonstration shops, stall numbers (DEMO-*), and categories only — not verified real businesses.',
+                );
+              }
+              final stall = stalls[index - 1];
               return Card(
                 child: ListTile(
-                  leading: CircleAvatar(child: Text(stall.number)),
+                  leading: Chip(label: Text(stall.number)),
                   title: Text(
                     stall.name,
                     style: const TextStyle(fontWeight: FontWeight.w600),
