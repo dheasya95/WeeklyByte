@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/demo_data_banner.dart';
 import '../../../../shared/providers/app_providers.dart';
+import '../../../categories/domain/market_category.dart';
+import '../../../categories/presentation/screens/categories_screen.dart';
+import '../../../categories/presentation/widgets/category_card.dart';
 import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../../favorites/presentation/screens/favorites_screen.dart';
 import '../../../history/presentation/providers/history_provider.dart';
@@ -16,14 +19,6 @@ import '../providers/home_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
-  static IconData _categoryIcon(String category) {
-    if (category.contains('Produce')) return Icons.eco_outlined;
-    if (category.contains('Bakery')) return Icons.bakery_dining_outlined;
-    if (category.contains('Pantry')) return Icons.local_grocery_store_outlined;
-    if (category.contains('Street Food')) return Icons.fastfood_outlined;
-    return Icons.palette_outlined;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -210,70 +205,50 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // Categories
-          Text(
-            'Categories',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 92,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: demoDashboardCategories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final category = demoDashboardCategories[index];
-                final isSelected = selectedCategory == category;
-                final shortLabel = category.replaceFirst('[DEMO] ', '');
-                return InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => ref
-                      .read(dashboardSelectedCategoryProvider.notifier)
-                      .select(isSelected ? null : category),
-                  child: Container(
-                    width: 112,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? colors.primaryContainer
-                          : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(18),
-                      border: isSelected
-                          ? Border.all(color: colors.primary, width: 1.5)
-                          : null,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          _categoryIcon(category),
-                          color: isSelected
-                              ? colors.onPrimaryContainer
-                              : colors.primary,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          shortLabel,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: isSelected
-                                        ? colors.onPrimaryContainer
-                                        : colors.onSurface,
-                                  ),
-                        ),
-                      ],
-                    ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Categories',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CategoriesScreen(),
                   ),
-                );
-              },
+                ),
+                child: const Text('See all'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: kMarketCategories.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.35,
             ),
+            itemBuilder: (context, index) {
+              final category = kMarketCategories[index];
+              final isSelected = selectedCategory == category.searchKeyword;
+              return CategoryCard(
+                category: category,
+                isSelected: isSelected,
+                onTap: () {
+                  ref
+                      .read(dashboardSelectedCategoryProvider.notifier)
+                      .select(isSelected ? null : category.searchKeyword);
+                },
+              );
+            },
           ),
           const SizedBox(height: 20),
 
